@@ -1,1 +1,814 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="B.R.A.C.E.: A practical technique for understanding software systems, using the C4 Model and an eShop architecture study.">
+  <title>B.R.A.C.E.: A Practical Technique for Understanding Software Systems</title>
+
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'strict',
+      flowchart: { useMaxWidth: true },
+      sequence: { useMaxWidth: true }
+    });
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #171717;
+      background: #ffffff;
+      line-height: 1.7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 28px 80px;
+    }
+
+    header {
+      border-bottom: 1px solid #ddd;
+      margin-bottom: 36px;
+      padding-bottom: 24px;
+    }
+
+    h1, h2, h3, h4 {
+      line-height: 1.3;
+      color: #111;
+    }
+
+    h1 { font-size: 2.35rem; margin-bottom: 16px; }
+    h2 { font-size: 1.7rem; margin-top: 52px; border-bottom: 1px solid #e5e5e5; padding-bottom: 10px; }
+    h3 { font-size: 1.3rem; margin-top: 34px; }
+    h4 { font-size: 1.08rem; margin-top: 28px; }
+
+    p { margin: 16px 0; }
+
+    ul { padding-left: 26px; }
+    li { margin: 6px 0; }
+
+    a { color: #174ea6; text-decoration: underline; }
+    a:hover { text-decoration: none; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 22px 0 30px;
+      font-size: 0.94rem;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 11px 13px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f5f5f5;
+      font-weight: 700;
+    }
+
+    code {
+      background: #f3f3f3;
+      padding: 2px 5px;
+      border-radius: 3px;
+      font-family: Consolas, monospace;
+      font-size: 0.9em;
+    }
+
+    pre {
+      background: #f7f7f7;
+      border: 1px solid #e5e5e5;
+      border-radius: 5px;
+      padding: 18px;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    pre.mermaid {
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      padding: 20px;
+      margin: 24px 0 32px;
+      text-align: center;
+    }
+
+    .note {
+      border-left: 3px solid #777;
+      padding: 10px 18px;
+      margin: 22px 0;
+      background: #fafafa;
+    }
+
+    footer {
+      border-top: 1px solid #ddd;
+      margin-top: 50px;
+      padding-top: 24px;
+      color: #444;
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 24px 16px 50px; }
+      h1 { font-size: 1.85rem; }
+      h2 { font-size: 1.45rem; }
+      table { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+
+<body>
+<article>
+
+<header>
+  <h1>B.R.A.C.E.: A Practical Technique for Understanding Software Systems</h1>
+  <p>
+    Understanding an unfamiliar software system is one of the first challenges an engineer faces when joining a new team, taking ownership of a component, or working on an existing product.
+  </p>
+  <p>
+    A large codebase can contain multiple applications, services, databases, background workers, external integrations, and platform-specific implementations. Where should we start?
+  </p>
+  <p>
+    My approach is to start with the business, understand the requirements, map the architecture, trace the code, and finally study how everything executes. I call this technique <strong>B.R.A.C.E.</strong>
+  </p>
+  <p>
+    B.R.A.C.E. is a standalone technique for understanding software systems. It uses the C4 Model as its architectural foundation and extends the investigation into requirements, implementation, and execution.
+  </p>
+</header>
+
+<section>
+  <h2>1. Why another technique?</h2>
+  <p>
+    The C4 Model provides a way to describe software architecture at different levels of abstraction:
+  </p>
+  <ul>
+    <li><strong>C1 — System Context</strong></li>
+    <li><strong>C2 — Containers</strong></li>
+    <li><strong>C3 — Components</strong></li>
+    <li><strong>C4 — Code</strong></li>
+  </ul>
+  <p>
+    These levels provide a useful architectural perspective. However, understanding an unfamiliar system requires more than understanding its architecture. We also need to understand:
+  </p>
+  <ul>
+    <li>Why the product exists and who uses it.</li>
+    <li>What behaviour the product must provide.</li>
+    <li>Which requirements are implemented.</li>
+    <li>How components work together.</li>
+    <li>How the software is built, deployed, operated, and maintained.</li>
+  </ul>
+  <p>B.R.A.C.E. provides a structured way to investigate these questions.</p>
+</section>
+
+<section>
+  <h2>2. The B.R.A.C.E. technique</h2>
+
+  <h3>B — Business</h3>
+  <p>Understand the business domain before exploring implementation details.</p>
+  <p><strong>Questions:</strong></p>
+  <ul>
+    <li>Why does the product exist?</li>
+    <li>Who are its users?</li>
+    <li>What problems does it solve?</li>
+    <li>What are the important domain concepts?</li>
+    <li>Which external systems does it depend on?</li>
+  </ul>
+  <p>Architectural connection: <strong>C1 — System Context</strong>.</p>
+
+  <h3>R — Requirements</h3>
+  <p>Identify observable product behaviour, including failure conditions and alternate outcomes.</p>
+  <p><strong>Questions:</strong></p>
+  <ul>
+    <li>What should the system do?</li>
+    <li>What are the functional requirements?</li>
+    <li>What happens when something fails?</li>
+    <li>Which behaviours are verified in the implementation?</li>
+    <li>Which constraints are inferred?</li>
+  </ul>
+  <p>Architectural connection: <strong>C2 — Containers</strong>.</p>
+
+  <h3>A — Architecture</h3>
+  <p>Understand the major components, boundaries, dependencies, and responsibilities.</p>
+  <p><strong>Questions:</strong></p>
+  <ul>
+    <li>Which components participate in a workflow?</li>
+    <li>Where does a responsibility belong?</li>
+    <li>Which components communicate with each other?</li>
+    <li>What can be reused?</li>
+    <li>Where are the architectural boundaries?</li>
+  </ul>
+  <p>Architectural connection: <strong>C3 — Components</strong>.</p>
+
+  <h3>C — Code</h3>
+  <p>Move from architectural understanding to implementation.</p>
+  <p><strong>Questions:</strong></p>
+  <ul>
+    <li>Where does execution enter the system?</li>
+    <li>Which business rules are applied?</li>
+    <li>Where is authorization performed?</li>
+    <li>How is data persisted?</li>
+    <li>How are errors handled?</li>
+    <li>Which tests verify the behaviour?</li>
+  </ul>
+  <p>Architectural connection: <strong>C4 — Code</strong>.</p>
+
+  <h3>E — Execution</h3>
+  <p>Understand how the software actually runs.</p>
+  <p><strong>Questions:</strong></p>
+  <ul>
+    <li>What starts the process?</li>
+    <li>Which jobs and queues execute in the background?</li>
+    <li>What triggers scheduled work?</li>
+    <li>How do retries and failures work?</li>
+    <li>Which configuration and feature flags affect behaviour?</li>
+    <li>How do logs, metrics, and alerts expose problems?</li>
+    <li>How does a change reach production and the end user?</li>
+  </ul>
+  <p>This extends the architectural study into runtime and operational concerns.</p>
+</section>
+
+<section>
+  <h2>3. How B.R.A.C.E. relates to C4</h2>
+  <p>
+    B.R.A.C.E. is not a replacement for C4. It is a standalone study technique that uses C4 to organise the architectural investigation.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>B.R.A.C.E.</th><th>C4 relationship</th><th>Purpose</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Business</td><td>C1 — Context</td><td>Understand why and for whom</td></tr>
+      <tr><td>Requirements</td><td>C2 — Containers</td><td>Understand required behaviour and system boundaries</td></tr>
+      <tr><td>Architecture</td><td>C3 — Components</td><td>Understand responsibilities and interactions</td></tr>
+      <tr><td>Code</td><td>C4 — Code</td><td>Understand implementation</td></tr>
+      <tr><td>Execution</td><td>Runtime</td><td>Understand operation and organisational delivery</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    The C1-to-C4 role mapping is a personal learning heuristic, not part of the formal C4 definition. C4 defines architectural zoom levels, not job titles.
+  </p>
+</section>
+
+<section>
+  <h2>4. First practical study: eShop</h2>
+  <p>
+    To apply B.R.A.C.E. to a real software system, I selected the <strong>eShop reference application</strong>, an AdventureWorks-based microservice platform. The repository describes a services-based e-commerce application implemented with .NET and Aspire.
+  </p>
+  <p>
+    The study investigates customer journeys and the supporting services, storage, messaging, and runtime composition. The diagrams and implementation descriptions below are based on the repository as inspected; they describe the code and configuration, not a claim that every optional integration is enabled in every deployment.
+  </p>
+
+  <h3>Business: purpose, users, and domain</h3>
+  <p>
+    The system supports an online shopping experience. Its primary user is a customer who browses products, manages a basket, authenticates, checks out, and follows an order. Other participants include:
+  </p>
+
+  <table>
+    <thead><tr><th>Person or external system</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td>Customer</td><td>Uses web or mobile clients to shop, checkout, and follow orders.</td></tr>
+      <tr><td>Webhook consumer</td><td>Registers callback URLs and receives configured product or order events.</td></tr>
+      <tr><td>Identity provider</td><td>IdentityServer and ASP.NET Identity authenticate users and issue OpenID Connect/OAuth tokens.</td></tr>
+      <tr><td>AI model provider</td><td>Microsoft Foundry or Ollama can provide chat and embedding models.</td></tr>
+      <tr><td>Payment processor</td><td>A worker simulates payment success or failure based on configuration.</td></tr>
+      <tr><td>Azure Container Apps</td><td>Optional target configured for Aspire deployment.</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    Important domain concepts visible in the code include catalog item, brand, type, basket, buyer, order, order item, payment method, order status, stock validation, grace period, and webhook subscription.
+  </p>
+
+  <h4>C1 — System Context</h4>
+  <pre class="mermaid">
+flowchart LR
+  shopper["Customer<br/>Browses, purchases, and tracks orders"]
+  webhookOwner["Webhook consumer<br/>Registers callbacks and receives notifications"]
+  eshop["eShop Reference Application<br/>AdventureWorks e-commerce platform"]
+  identity["Identity provider<br/>IdentityServer / ASP.NET Identity"]
+  ai["Microsoft Foundry or Ollama<br/>Optional chat and embedding models"]
+  payment["PaymentProcessor<br/>Simulated payment workflow"]
+  azure["Azure Container Apps<br/>Optional deployment target"]
+
+  shopper -->|"Web/mobile requests"| eshop
+  webhookOwner -->|"Subscription management and callbacks"| eshop
+  eshop -->|"OIDC/OAuth authentication"| identity
+  eshop -->|"Chat and embedding requests when enabled"| ai
+  eshop -->|"Stock-confirmed payment events"| payment
+  eshop -.->|"Can be deployed to"| azure
+  </pre>
+
+  <h3>Requirements: observable behaviour and boundaries</h3>
+  <p>
+    The following requirements are derived from APIs, handlers, configuration, and the AppHost wiring.
+  </p>
+
+  <table>
+    <thead><tr><th>Behaviour</th><th>Evidence in implementation</th><th>Important alternate outcome</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Browse, filter, and search catalog items</td>
+        <td>Catalog API supports versioned item listing, filters, facets, pictures, and semantic search.</td>
+        <td>Search/model features are optional; basic catalog endpoints do not require AI.</td>
+      </tr>
+      <tr>
+        <td>Manage a buyer's basket</td>
+        <td>Basket gRPC service reads and changes the buyer basket, backed by Redis.</td>
+        <td>Unauthenticated update/delete requests are rejected; get for no identity returns an empty response.</td>
+      </tr>
+      <tr>
+        <td>Authenticate web and mobile clients</td>
+        <td>Identity.API configures OpenID Connect/OAuth clients and scopes.</td>
+        <td>Login and token issuance are handled by Identity.API, not the storefront itself.</td>
+      </tr>
+      <tr>
+        <td>Create and manage orders</td>
+        <td>Ordering.API exposes draft/create/get/cancel/ship operations and requires authorization for order routes.</td>
+        <td>Requests missing the required request ID for identified operations are rejected; duplicate requests are handled idempotently.</td>
+      </tr>
+      <tr>
+        <td>Validate order stock and payment asynchronously</td>
+        <td>RabbitMQ integration events connect Ordering, Catalog, and PaymentProcessor.</td>
+        <td>Rejected stock or failed simulated payment changes the order away from the success path.</td>
+      </tr>
+      <tr>
+        <td>Manage webhook subscriptions</td>
+        <td>Webhooks.API provides authenticated subscription CRUD and checks callback grant URLs.</td>
+        <td>Invalid grant URL verification is rejected.</td>
+      </tr>
+      <tr>
+        <td>Notify users about order changes</td>
+        <td>WebApp subscribes to order-status events and sends status notifications.</td>
+        <td>Notification delivery is asynchronous and follows event publication.</td>
+      </tr>
+      <tr>
+        <td>Run the system locally as a distributed application</td>
+        <td>Aspire AppHost declares services, databases, Redis, RabbitMQ, and optional AI resources.</td>
+        <td>Local startup requires the Aspire CLI and a running OCI-compatible container runtime.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p><strong>Known constraints from the repository:</strong> PostgreSQL, Redis, and RabbitMQ are configured as containers. The README warns that this deployment topology is intended for evaluation and demonstrations, not production data. Payment is simulated. Foundry/Ollama are optional. These are repository-level observations, not a full production readiness assessment.</p>
+
+  <h3>Architecture: containers and interactions</h3>
+
+  <h4>C2 — Container View</h4>
+  <pre class="mermaid">
+flowchart TB
+  subgraph clients["Client applications"]
+    webApp["WebApp<br/>ASP.NET Core / Blazor Server"]
+    maui["MAUI ClientApp<br/>Cross-platform native client"]
+    hybrid["MAUI HybridApp<br/>Blazor Hybrid client"]
+    webhookClient["WebhookClient<br/>Blazor management UI"]
+  end
+
+  subgraph edge["Gateway and identity"]
+    bff["Mobile BFF<br/>YARP reverse proxy"]
+    identity["Identity.API<br/>IdentityServer / ASP.NET Identity"]
+  end
+
+  subgraph services["Application services and workers"]
+    catalog["Catalog.API<br/>Versioned REST API and search"]
+    basket["Basket.API<br/>gRPC basket service"]
+    ordering["Ordering.API<br/>REST API and order domain"]
+    webhooks["Webhooks.API<br/>REST subscription service"]
+    orderWorker["OrderProcessor<br/>Grace-period background worker"]
+    payment["PaymentProcessor<br/>RabbitMQ payment worker"]
+  end
+
+  subgraph infrastructure["Data and messaging"]
+    postgres[(PostgreSQL + pgvector)]
+    redis[(Redis)]
+    rabbit[(RabbitMQ)]
+  end
+
+  webApp -->|"OIDC"| identity
+  maui -->|"OIDC"| identity
+  webhookClient -->|"OIDC"| identity
+  webApp -->|"HTTP/REST"| catalog
+  webApp -->|"gRPC"| basket
+  webApp -->|"HTTP/REST"| ordering
+  webApp -->|"HTTP/REST"| webhooks
+  maui -->|"HTTP through gateway"| bff
+  hybrid -->|"HTTP through gateway"| bff
+  bff -->|"Catalog and order routes"| catalog
+  bff -->|"Order routes"| ordering
+  bff -->|"Identity routes"| identity
+
+  catalog --> postgres
+  identity --> postgres
+  ordering --> postgres
+  webhooks --> postgres
+  orderWorker --> postgres
+  basket --> redis
+
+  catalog --> rabbit
+  basket --> rabbit
+  ordering --> rabbit
+  webhooks --> rabbit
+  orderWorker --> rabbit
+  payment --> rabbit
+  webApp --> rabbit
+  </pre>
+
+  <table>
+    <thead><tr><th>Container</th><th>Responsibility</th></tr></thead>
+    <tbody>
+      <tr><td><strong>WebApp</strong></td><td>Blazor interactive-server storefront: catalog, basket, checkout, order views, authentication, webhook UI, and order-status notifications.</td></tr>
+      <tr><td><strong>MAUI ClientApp</strong></td><td>Cross-platform native app with catalog, basket, identity, location, and order services; it supports mock or live service implementations.</td></tr>
+      <tr><td><strong>MAUI HybridApp</strong></td><td>.NET MAUI Blazor Hybrid client configured to request catalog data through the Mobile BFF.</td></tr>
+      <tr><td><strong>WebhookClient</strong></td><td>Authenticated Blazor client for webhook subscription management.</td></tr>
+      <tr><td><strong>Mobile BFF</strong></td><td>YARP reverse proxy with routes for catalog, orders, and identity used by the mobile clients.</td></tr>
+      <tr><td><strong>Identity.API</strong></td><td>IdentityServer and ASP.NET Identity; account, consent, logout, and token flows.</td></tr>
+      <tr><td><strong>Catalog.API</strong></td><td>Versioned REST catalog API, filtering, facets, item pictures, AI semantic search, EF Core persistence, and catalog events.</td></tr>
+      <tr><td><strong>Basket.API</strong></td><td>Authenticated gRPC basket operations and Redis persistence; consumes order-started events to clear a basket.</td></tr>
+      <tr><td><strong>Ordering.API</strong></td><td>Versioned REST order API, MediatR commands/queries, domain aggregates, PostgreSQL persistence, and integration-event outbox.</td></tr>
+      <tr><td><strong>Webhooks.API</strong></td><td>Authenticated webhook subscription API and event-to-callback handling.</td></tr>
+      <tr><td><strong>OrderProcessor</strong></td><td>Periodically finds submitted orders beyond their grace period and publishes confirmation events.</td></tr>
+      <tr><td><strong>PaymentProcessor</strong></td><td>Consumes stock-confirmed events and publishes simulated payment success/failure events.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>Data stores and shared infrastructure</h4>
+  <table>
+    <thead><tr><th>Store/resource</th><th>Consumers</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td>PostgreSQL <code>identitydb</code></td><td>Identity.API</td><td>ASP.NET Identity and identity data.</td></tr>
+      <tr><td>PostgreSQL <code>catalogdb</code></td><td>Catalog.API</td><td>Catalog data, pgvector embeddings, and catalog integration-event outbox.</td></tr>
+      <tr><td>PostgreSQL <code>orderingdb</code></td><td>Ordering.API, OrderProcessor</td><td>Orders, buyers, payment methods, idempotency requests, and outbox records.</td></tr>
+      <tr><td>PostgreSQL <code>webhooksdb</code></td><td>Webhooks.API</td><td>Webhook subscriptions.</td></tr>
+      <tr><td>Redis <code>redis</code></td><td>Basket.API</td><td>Customer basket JSON keyed by buyer identity.</td></tr>
+      <tr><td>RabbitMQ <code>eventbus</code></td><td>APIs, clients, and workers</td><td>Integration events over the <code>eshop_event_bus</code> exchange.</td></tr>
+      <tr><td><code>eShop.ServiceDefaults</code></td><td>.NET service projects</td><td>Health checks, OpenTelemetry, HTTP resilience, service discovery, and defaults.</td></tr>
+      <tr><td><code>EventBus</code> / <code>EventBusRabbitMQ</code></td><td>Event-producing and consuming apps</td><td>Integration-event abstraction, RabbitMQ routing, subscriptions, retries, and trace propagation.</td></tr>
+      <tr><td><code>IntegrationEventLogEF</code></td><td>Catalog and Ordering</td><td>Transactional outbox persistence and event publication state.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>C3 — Component View</h4>
+  <pre class="mermaid">
+flowchart LR
+  subgraph web["WebApp"]
+    ui["Razor Components"]
+    auth["OIDC/cookie auth"]
+    basketState["BasketState / BasketService"]
+    clients["CatalogService / OrderingService"]
+    status["Order status handlers / notifications"]
+  end
+
+  subgraph order["Ordering.API"]
+    api["Orders API"]
+    pipeline["MediatR pipeline<br/>Logging, validation, transaction"]
+    handlers["Command/query handlers"]
+    domain["Order and Buyer aggregates"]
+    repo["Repositories / OrderingContext"]
+    outbox["Integration-event outbox"]
+  end
+
+  subgraph catalog["Catalog.API"]
+    catalogApi["Catalog endpoints"]
+    catalogContext["CatalogContext"]
+    catalogHandlers["Stock and payment event handlers"]
+    catalogOutbox["Catalog outbox"]
+  end
+
+  bus[(RabbitMQ)]
+  orderDb[(orderingdb)]
+  catalogDb[(catalogdb)]
+  basketApi["Basket.API"]
+  redis[(Redis)]
+
+  ui --> auth
+  ui --> basketState
+  ui --> clients
+  ui --> status
+  basketState -->|"gRPC"| basketApi
+  basketApi --> redis
+  clients -->|"HTTP"| catalogApi
+  clients -->|"HTTP"| api
+  api --> pipeline --> handlers
+  handlers --> domain
+  handlers --> repo --> orderDb
+  domain --> handlers
+  handlers --> outbox --> orderDb
+  outbox --> bus
+  bus --> catalogHandlers
+  catalogHandlers --> catalogContext --> catalogDb
+  catalogHandlers --> catalogOutbox --> bus
+  bus --> status
+  </pre>
+
+  <p><strong>Key component responsibilities:</strong></p>
+  <ul>
+    <li><strong>WebApp:</strong> registers HTTP/gRPC clients, OIDC, event subscriptions, basket state, catalog/order services, and order notifications.</li>
+    <li><strong>Catalog.API:</strong> minimal API endpoints use <code>CatalogContext</code>; semantic search uses an optional embedding generator; event handlers check stock and publish results.</li>
+    <li><strong>Ordering.API:</strong> API endpoints dispatch through MediatR. Pipeline behaviors provide logging, validation, and transaction handling. Handlers apply domain rules through the <code>Order</code> and <code>Buyer</code> aggregates and persist through EF repositories.</li>
+    <li><strong>Basket.API:</strong> gRPC service resolves the authenticated buyer identity and delegates basket storage to <code>RedisBasketRepository</code>.</li>
+    <li><strong>Identity.API:</strong> controllers and IdentityServer configuration use ASP.NET Identity and <code>ApplicationDbContext</code>.</li>
+    <li><strong>Webhooks.API:</strong> API endpoints validate ownership and callback grants; subscribed event handlers send outgoing notifications.</li>
+    <li><strong>Workers:</strong> OrderProcessor owns grace-period polling; PaymentProcessor owns the simulated payment response.</li>
+    <li><strong>Shared libraries:</strong> ServiceDefaults, EventBusRabbitMQ, and IntegrationEventLogEF are shared implementation modules, not separately deployed services.</li>
+  </ul>
+</section>
+
+<section>
+  <h3>Code: tracing behaviour to implementation</h3>
+  <p>
+    The AppHost is the distributed application's composition root. Its project path is selected by
+    <a href="../aspire.config.json"><code>aspire.config.json</code></a>,
+    and it registers infrastructure, service endpoints, dependencies, launch profiles, and optional Foundry provisioning.
+  </p>
+
+  <table>
+    <thead><tr><th>Code area</th><th>Implementation concern</th></tr></thead>
+    <tbody>
+      <tr><td><a href="../src/eShop.AppHost/AppHost.cs"><code>AppHost.cs</code></a></td><td>Creates resources and wires service references/startup dependencies.</td></tr>
+      <tr><td><a href="../src/WebApp/Program.cs"><code>WebApp/Program.cs</code></a></td><td>Web host entry point, Razor Components, middleware, and routes.</td></tr>
+      <tr><td><a href="../src/WebApp/Extensions/Extensions.cs"><code>WebApp/Extensions.cs</code></a></td><td>Web authentication, client registrations, event subscriptions, and application services.</td></tr>
+      <tr><td><a href="../src/Catalog.API/Apis/CatalogApi.cs"><code>CatalogApi.cs</code></a></td><td>Catalog endpoints, versioning, filters, and item operations.</td></tr>
+      <tr><td><a href="../src/Catalog.API/Infrastructure/CatalogContext.cs"><code>CatalogContext.cs</code></a></td><td>Catalog EF Core model, pgvector extension, and outbox mapping.</td></tr>
+      <tr><td><a href="../src/Basket.API/Grpc/BasketService.cs"><code>BasketService.cs</code></a></td><td>gRPC basket operations and authenticated buyer identity handling.</td></tr>
+      <tr><td><a href="../src/Basket.API/Repositories/RedisBasketRepository.cs"><code>RedisBasketRepository.cs</code></a></td><td>Basket JSON serialization and Redis key/value operations.</td></tr>
+      <tr><td><a href="../src/Ordering.API/Apis/OrdersApi.cs"><code>OrdersApi.cs</code></a></td><td>Order HTTP endpoints and request-ID validation.</td></tr>
+      <tr><td><a href="../src/Ordering.API/Application/Commands/CreateOrderCommandHandler.cs"><code>CreateOrderCommandHandler.cs</code></a></td><td>Create-order business flow and persistence request.</td></tr>
+      <tr><td><a href="../src/Ordering.Domain/AggregatesModel/OrderAggregate/Order.cs"><code>Order.cs</code></a></td><td>Aggregate invariants and order status transitions.</td></tr>
+      <tr><td><a href="../src/Ordering.Infrastructure/OrderingContext.cs"><code>OrderingContext.cs</code></a></td><td>EF Core Unit of Work and domain event dispatch.</td></tr>
+      <tr><td><a href="../src/EventBusRabbitMQ/RabbitMQEventBus.cs"><code>RabbitMQEventBus.cs</code></a></td><td>RabbitMQ exchange, publish/subscribe, retry, acknowledgements, and trace context.</td></tr>
+      <tr><td><a href="../src/eShop.ServiceDefaults/Extensions.cs"><code>Extensions.cs</code></a></td><td>OpenTelemetry, resilience, service discovery, and health endpoints.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>Code-level model: order domain</h4>
+  <pre class="mermaid">
+classDiagram
+  class Order {
+    <<AggregateRoot>>
+    +OrderStatus OrderStatus
+    +Address Address
+    +IReadOnlyCollection~OrderItem~ OrderItems
+    +SetAwaitingValidationStatus()
+    +SetStockConfirmedStatus()
+    +SetPaidStatus()
+    +SetShippedStatus()
+    +SetCancelledStatus()
+  }
+
+  class Buyer {
+    <<AggregateRoot>>
+    +string IdentityGuid
+    +string Name
+  }
+
+  class Address {
+    <<ValueObject>>
+    +string Street
+    +string City
+    +string Country
+  }
+
+  class OrderItem {
+    +int ProductId
+    +string ProductName
+    +decimal UnitPrice
+    +int Units
+  }
+
+  class PaymentMethod
+
+  class OrderingContext {
+    <<UnitOfWork>>
+    +SaveEntitiesAsync()
+    +BeginTransactionAsync()
+    +CommitTransactionAsync()
+  }
+
+  Order *-- OrderItem
+  Order *-- Address
+  Buyer *-- PaymentMethod
+  Order --> Buyer
+  OrderingContext --> Order
+  OrderingContext --> Buyer
+  </pre>
+
+  <p>
+    The ordering implementation follows DDD and CQRS patterns. <code>Order</code> controls its items and status transitions; MediatR separates endpoint concerns from command/query handlers; <code>OrderingContext.SaveEntitiesAsync</code> dispatches domain events; and integration events are recorded in an outbox as part of the database transaction before publication.
+  </p>
+</section>
+
+<section>
+  <h3>Execution: startup, workflows, and operations</h3>
+
+  <h4>Runtime deployment view</h4>
+  <pre class="mermaid">
+flowchart TB
+  appHost["Aspire AppHost<br/>Distributed application model"]
+  dashboard["Aspire Dashboard"]
+
+  subgraph runtime["OCI-compatible container runtime"]
+    postgres[(PostgreSQL + pgvector)]
+    redis[(Redis)]
+    rabbit[(RabbitMQ)]
+  end
+
+  subgraph processes[".NET application processes"]
+    identity["Identity.API"]
+    catalog["Catalog.API"]
+    basket["Basket.API"]
+    ordering["Ordering.API"]
+    webhooks["Webhooks.API"]
+    web["WebApp"]
+    webhookClient["WebhookClient"]
+    orderWorker["OrderProcessor"]
+    paymentWorker["PaymentProcessor"]
+    bff["Mobile BFF / YARP"]
+  end
+
+  subgraph ai["Optional AI resources"]
+    foundry["Microsoft Foundry"]
+    ollama["Ollama / Open WebUI"]
+  end
+
+  appHost --> dashboard
+  appHost --> runtime
+  appHost --> processes
+  appHost -. optional mode .-> ai
+  </pre>
+
+  <p>
+    The documented local start command is <code>aspire run</code> from the repository root. The AppHost starts the .NET processes and local infrastructure, and the Aspire dashboard reports endpoints and resource status. The AppHost also configures an Azure Container Apps environment for deployment. Refer to the repository <a href="../README.md">README</a> for prerequisites and deployment commands.
+  </p>
+
+  <h4>Checkout and order lifecycle</h4>
+  <pre class="mermaid">
+sequenceDiagram
+  actor Customer
+  participant Web as WebApp
+  participant Identity as Identity.API
+  participant Basket as Basket.API
+  participant Ordering as Ordering.API
+  participant DB as orderingdb
+  participant Rabbit as RabbitMQ
+  participant Catalog as Catalog.API
+  participant Worker as OrderProcessor
+  participant Payment as PaymentProcessor
+  participant Webhook as Webhooks.API
+
+  Customer->>Web: Sign in
+  Web->>Identity: OIDC authorization code flow
+  Identity-->>Web: Tokens
+  Customer->>Web: Add items to basket
+  Web->>Basket: gRPC basket operation
+  Basket-->>Web: Basket response
+  Customer->>Web: Checkout
+  Web->>Ordering: Create order with x-requestid
+  Ordering->>DB: Persist order and outbox in transaction
+  Ordering-->>Web: API response
+  Rabbit->>Basket: OrderStarted
+  Basket->>Basket: Delete customer basket
+  Worker->>DB: Find submitted orders past grace period
+  Worker->>Rabbit: GracePeriodConfirmed
+  Rabbit->>Ordering: Confirm grace period
+  Ordering->>DB: Move order to validation
+  Ordering->>Rabbit: OrderStatusChangedToAwaitingValidation
+  Rabbit->>Catalog: Validate stock
+  alt Stock available
+    Catalog->>Rabbit: OrderStockConfirmed
+    Rabbit->>Ordering: Set stock confirmed
+    Ordering->>Rabbit: OrderStatusChangedToStockConfirmed
+    Rabbit->>Payment: Process simulated payment
+    alt Payment succeeds
+      Payment->>Rabbit: OrderPaymentSucceeded
+      Rabbit->>Ordering: Set paid
+      Ordering->>Rabbit: OrderStatusChangedToPaid
+    else Payment fails
+      Payment->>Rabbit: OrderPaymentFailed
+      Rabbit->>Ordering: Handle payment failure
+    end
+  else Stock rejected
+    Catalog->>Rabbit: OrderStockRejected
+    Rabbit->>Ordering: Cancel/reject order
+  end
+  Rabbit-->>Web: Order status integration events
+  Rabbit-->>Catalog: Relevant events for catalog behavior
+  Rabbit-->>Webhook: Relevant events for webhook delivery
+  </pre>
+
+  <p>
+    This is a distributed workflow: checkout is a synchronous API interaction, while grace-period processing, stock validation, payment, and status notifications proceed asynchronously. The outbox makes event records transactional with the owning database changes; RabbitMQ carries integration events between services.
+  </p>
+
+  <h4>Catalog and semantic search</h4>
+  <pre class="mermaid">
+sequenceDiagram
+  actor Customer
+  participant Web as WebApp
+  participant Catalog as Catalog.API
+  participant DB as catalogdb
+  participant Model as Embedding model
+
+  Customer->>Web: Browse or filter products
+  Web->>Catalog: Versioned catalog request
+  Catalog->>DB: Query items and facet counts
+  DB-->>Catalog: Catalog results
+  Catalog-->>Web: Paginated response
+  Customer->>Web: Search by meaning
+  Web->>Catalog: Semantic search request
+  Catalog->>Model: Generate query embedding
+  Model-->>Catalog: Embedding vector
+  Catalog->>DB: Similarity query with pgvector
+  DB-->>Catalog: Ranked items
+  Catalog-->>Web: Search results
+  </pre>
+
+  <p>
+    Semantic search depends on an embedding model configured through Foundry or Ollama. The AppHost's Foundry path is enabled with <code>UseFoundry</code>; the Ollama integration exists in the AppHost extension, but its current local boolean is disabled by default. Treat this as configuration-specific rather than assuming an AI provider is always running.
+  </p>
+
+  <h4>Execution and operational concerns</h4>
+  <table>
+    <thead><tr><th>Concern</th><th>Repository evidence and boundary</th></tr></thead>
+    <tbody>
+      <tr><td>Startup and composition</td><td><code>aspire run</code> selects the configured AppHost; the AppHost declares dependencies and startup ordering.</td></tr>
+      <tr><td>Background scheduling</td><td>OrderProcessor loops at a configured interval and queries submitted orders older than the configured grace period.</td></tr>
+      <tr><td>Messaging and retry</td><td>RabbitMQEventBus uses a retry pipeline for publishing and acknowledges consumed messages. Its source notes that a real-world dead-letter exchange should be considered; failures are logged, but a message is still acknowledged.</td></tr>
+      <tr><td>Transactional events</td><td>Ordering and Catalog use IntegrationEventLogEF to persist outbox records alongside database work, then publish them to RabbitMQ.</td></tr>
+      <tr><td>HTTP resiliency</td><td>ServiceDefaults applies standard resilience and service discovery to configured HTTP clients.</td></tr>
+      <tr><td>Health</td><td>Development hosts expose <code>/health</code> and <code>/alive</code> through ServiceDefaults.</td></tr>
+      <tr><td>Observability</td><td>ServiceDefaults configures OpenTelemetry logging, metrics, and tracing, and enables OTLP exporters when an OTLP endpoint is configured.</td></tr>
+      <tr><td>Feature configuration</td><td>Foundry is controlled by <code>UseFoundry</code>; Ollama and embedding/chat clients depend on configuration; simulated payment depends on <code>PaymentOptions.PaymentSucceeded</code>.</td></tr>
+      <tr><td>Production delivery</td><td>The repository documents Azure Container Apps deployment, but does not by itself establish a particular organization's release pipeline, alert policy, or production service-level objectives.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>5. Evidence matters</h2>
+  <p>
+    A system study should distinguish what has been verified from what is only inferred. This document uses three labels:
+  </p>
+  <ul>
+    <li><strong>V — Verified:</strong> confirmed through code, configuration, tests, contracts, or migrations.</li>
+    <li><strong>L — Likely:</strong> inferred from available evidence but not yet confirmed.</li>
+    <li><strong>U — Unknown:</strong> not examined or not established.</li>
+  </ul>
+  <p>
+    The architecture and runtime descriptions above are <strong>V</strong> when tied to the cited repository code/configuration. Business goals beyond the e-commerce use cases in the README and application behavior are <strong>L</strong> unless confirmed by product stakeholders. Production topology, operational ownership, actual service-level objectives, alerting, and release practices are <strong>U</strong> from this repository study alone.
+  </p>
+  <p>
+    A plausible explanation is not automatically a verified fact. The objective is not to document everything, but to develop an accurate understanding of the system and make unknowns visible.
+  </p>
+</section>
+
+<section>
+  <h2>6. Where this technique can be used</h2>
+  <p>B.R.A.C.E. can be applied to:</p>
+  <ul>
+    <li>Understanding an unfamiliar codebase.</li>
+    <li>Joining a new engineering team.</li>
+    <li>Taking ownership of an existing service.</li>
+    <li>Investigating a production issue.</li>
+    <li>Evaluating an architectural change.</li>
+    <li>Preparing to contribute to an open-source project.</li>
+    <li>Understanding a feature before implementing it.</li>
+  </ul>
+  <p>
+    The depth of the study should match the problem. A complete system study and a small pull-request review do not need the same amount of documentation.
+  </p>
+</section>
+
+<section>
+  <h2>Conclusion</h2>
+  <p>
+    Understanding software requires more than reading code. It requires connecting business intent, requirements, architecture, implementation, and execution.
+  </p>
+  <p>
+    B.R.A.C.E. provides a structured technique for doing that, using the C4 Model as its architectural foundation.
+  </p>
+  <p><strong>B.R.A.C.E. is the technique. C4 provides the architectural model. eShop is the first study.</strong></p>
+</section>
+
+<footer>
+  <p><strong>Author:</strong> Jatinderpal Singh</p>
+  <p><strong>Domain:</strong> Software Architecture · System Understanding · Distributed Systems</p>
+  <p><strong>Technique:</strong> B.R.A.C.E.</p>
+  <p><strong>Architectural foundation:</strong> C4 Model</p>
+  <p><strong>First practical study:</strong> eShop Architecture Study</p>
+</footer>
+
+</article>
+</body>
+</html>
