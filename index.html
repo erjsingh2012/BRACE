@@ -1,6 +1,4 @@
 
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -556,53 +554,48 @@ flowchart LR
   <h4>Code-level model: order domain</h4>
   <pre class="mermaid">
 classDiagram
-  class Order {
-    <<AggregateRoot>>
-    +OrderStatus OrderStatus
-    +Address Address
-    +IReadOnlyCollection~OrderItem~ OrderItems
-    +SetAwaitingValidationStatus()
-    +SetStockConfirmedStatus()
-    +SetPaidStatus()
-    +SetShippedStatus()
-    +SetCancelledStatus()
-  }
+    class Order {
+        +OrderStatus OrderStatus
+        +Address Address
+        +SetAwaitingValidationStatus()
+        +SetStockConfirmedStatus()
+        +SetPaidStatus()
+        +SetShippedStatus()
+        +SetCancelledStatus()
+    }
 
-  class Buyer {
-    <<AggregateRoot>>
-    +string IdentityGuid
-    +string Name
-  }
+    class Buyer {
+        +string IdentityGuid
+        +string Name
+    }
 
-  class Address {
-    <<ValueObject>>
-    +string Street
-    +string City
-    +string Country
-  }
+    class Address {
+        +string Street
+        +string City
+        +string Country
+    }
 
-  class OrderItem {
-    +int ProductId
-    +string ProductName
-    +decimal UnitPrice
-    +int Units
-  }
+    class OrderItem {
+        +int ProductId
+        +string ProductName
+        +decimal UnitPrice
+        +int Units
+    }
 
-  class PaymentMethod
+    class PaymentMethod
 
-  class OrderingContext {
-    <<UnitOfWork>>
-    +SaveEntitiesAsync()
-    +BeginTransactionAsync()
-    +CommitTransactionAsync()
-  }
+    class OrderingContext {
+        +SaveEntitiesAsync()
+        +BeginTransactionAsync()
+        +CommitTransactionAsync()
+    }
 
-  Order *-- OrderItem
-  Order *-- Address
-  Buyer *-- PaymentMethod
-  Order --> Buyer
-  OrderingContext --> Order
-  OrderingContext --> Buyer
+    Order "1" *-- "*" OrderItem
+    Order "1" *-- "1" Address
+    Buyer "1" *-- "1" PaymentMethod
+    Order --> Buyer
+    OrderingContext --> Order
+    OrderingContext --> Buyer
   </pre>
 
   <p>
